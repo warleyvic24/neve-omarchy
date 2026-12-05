@@ -41,8 +41,7 @@ Item {
     tela = ""
     pedida = pedido.tela
     janelaPedida = String(pedido.janela || "")
-    consulta.running = false
-    consulta.running = true
+    consultar()
   }
 
   function alternar(pedido) {
@@ -67,6 +66,11 @@ Item {
     confirmacaoAdiantada = 0
     maduro = false
     espera.restart()
+    consultar()
+  }
+
+  function consultar() {
+    limite.restart()
     consulta.running = false
     consulta.running = true
   }
@@ -80,9 +84,12 @@ Item {
   }
 
   Timer { id: espera; interval: 130; onTriggered: root.maduro = true }
+  // Consulta que falha ou trava não responde: sem desistir, o Alt+Tab ficaria mudo.
+  Timer { id: limite; interval: 1500; onTriggered: root.sair() }
 
   function close() {
     espera.stop()
+    limite.stop()
     consulta.running = false
     pedida = ""
     tela = ""
@@ -96,6 +103,7 @@ Item {
   }
 
   function mostrar(texto) {
+    limite.stop()
     var r
     try { r = JSON.parse(texto) } catch (e) { return sair() }
     retrato = r

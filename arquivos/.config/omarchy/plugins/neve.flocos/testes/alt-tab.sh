@@ -8,6 +8,9 @@ lua=$(realpath "${1:-$HOME/.config/hypr/neve-flocos.lua}")
 omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
 pasta=$(mktemp -d)
 mkdir -p "$pasta/config"
+# cópia do plugin com um interruptor para fazer a consulta falhar
+cp -r "$plugin" "$pasta/plugin"
+sed -i "1a [ -e '$pasta/quebrar' ] \\&\\& exit 1" "$pasta/plugin/consulta.sh"
 for item in "$omarchy"/shell/*; do
   [[ $(basename "$item") == shell.qml ]] || ln -s "$item" "$pasta/config/$(basename "$item")"
 done
@@ -15,7 +18,7 @@ cat >"$pasta/config/shell.qml" <<QML
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "file://$plugin"
+import "file://$pasta/plugin"
 
 ShellRoot {
   Flocos { id: flocos; shell: QtObject { function hide(id) { flocos.close() } } }
@@ -76,6 +79,14 @@ wtype "${alt[@]}" -k Tab -s 1500 "${solta[@]}" &
 sleep 0.9; grim "$pasta/alternar.png"; wait $!; sleep 1
 confere "escolher a minimizada a foca" "$(ativa)" A
 confere "e a devolve à área de trabalho" "$(hyprctl -j clients | jq -r '.[]|select(.title=="A")|.workspace.name')" 1
+
+# uma consulta que falha não pode deixar o Alt+Tab mudo
+antes=$(ativa)
+touch "$pasta/quebrar"; tecla "${alt[@]}" -k Tab "${solta[@]}"; rm "$pasta/quebrar"
+confere "consulta falhando não troca de janela" "$(ativa)" "$antes"
+sleep 1
+tecla "${alt[@]}" -k Tab "${solta[@]}"
+confere "e o toque seguinte volta a funcionar" "$([[ $(ativa) != "$antes" ]] && echo sim || echo não)" sim
 
 grep -E "ERROR|TypeError|ReferenceError" "$pasta/qs.log" | head -5
 echo "falhas: $falhas  (captura e registros em $pasta)"
