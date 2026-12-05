@@ -28,9 +28,10 @@ hl.config({ master = { orientation = "center", mfact = 0.5 } })
 if theme == "neve" or theme == "neve-noite" then
   hl.config({ decoration = { blur = { popups = true, noise = 0.012, contrast = 1.0 } } })
   hl.layer_rule({
-    match = { namespace = "^(omarchy-menu|omarchy-notifications|omarchy-osd|omarchy-keyboard-panel|omarchy-emojis|omarchy-clipboard|omarchy-image-selector|omarchy-reminders|omarchy-dock|omarchy-dock-apps|omarchy-dock-preview|omarchy-polkit)$" },
+    match = { namespace = "^(omarchy-menu|omarchy-notifications|omarchy-osd|omarchy-keyboard-panel|omarchy-emojis|omarchy-clipboard|omarchy-image-selector|omarchy-reminders|neve-flocos|omarchy-dock|omarchy-dock-apps|omarchy-dock-preview|omarchy-polkit)$" },
     blur = true,
-    ignore_alpha = 0.5,
+    -- abaixo do alpha dos menus (0.46): senão o Hyprland não desfoca o cartão
+    ignore_alpha = 0.4,
   })
   -- Os painéis da barra são popups dela: a regra precisa ser pedida na barra.
   hl.layer_rule({ match = { namespace = "^omarchy-bar$" }, blur = true, blur_popups = true, ignore_alpha = 0.3 })
