@@ -1,0 +1,7 @@
+#!/bin/bash
+# Neve (claro) das 07:00 às 18:00, Neve Noite no resto. Não mexe se outro tema estiver ativo.
+atual=$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)
+[[ $atual == neve || $atual == neve-noite ]] || exit 0
+hora=$((10#$(date +%H)))
+if (( hora >= 7 && hora < 18 )); then alvo=neve; else alvo=neve-noite; fi
+[[ $atual == "$alvo" ]] || omarchy theme set "$alvo"

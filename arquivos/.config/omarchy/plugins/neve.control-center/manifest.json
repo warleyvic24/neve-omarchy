@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "neve.control-center",
+  "name": "Control Center",
+  "version": "1.0.0",
+  "author": "neve",
+  "description": "Volume, Wi-Fi, Bluetooth, night light, focus, theme and lock in one panel",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Control Center", "description": "Quick settings in one panel", "category": "Tools", "allowMultiple": false, "defaultSection": "right" }
+}

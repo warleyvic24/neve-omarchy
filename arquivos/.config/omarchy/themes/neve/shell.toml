@@ -1,0 +1,105 @@
+[bar]
+background = "#f5f5f7"
+background-alpha = 1.0
+text = "#1d1d1f"
+active = "#a84a00"
+scale-with-font = false
+size-horizontal = 44
+size-vertical = 46
+icon-slot = 40
+icon-canvas = 26
+icon-font = 20
+icon-size = 21
+status-slot = 35
+
+[font]
+base-size = 15
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+panel-padding = 18
+popup-padding = 14
+
+[hyprland]
+active-border = "#0066cc"
+active-border-foreground = "#0066cc"
+
+[controls]
+normal-color = "#1d1d1f"
+normal-fill-alpha = 0.05
+normal-border = "#000000"
+normal-border-width = 1
+normal-border-alpha = 0.08
+hover-cursor-color = "#1d1d1f"
+hover-cursor-fill-alpha = 0.08
+hover-cursor-border = "#000000"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.12
+focus-color = "#0066cc"
+focus-fill-alpha = 0.10
+focus-border = "#0066cc"
+focus-border-width = 1
+focus-border-alpha = 0.70
+selected-color = "#0066cc"
+selected-fill-alpha = 0.18
+selected-border = "#0066cc"
+selected-border-width = 0
+selected-border-alpha = 1.0
+pressed-fill-alpha = 0.22
+selection-fill-alpha = 0.30
+
+[popups]
+background = "#fbfbfd"
+background-alpha = 0.72
+text = "#1d1d1f"
+border = "#000000"
+border-alpha = 0.18
+border-width = 1
+
+[tooltip]
+background = "#fbfbfd"
+background-alpha = 0.97
+text = "#1d1d1f"
+border = "#000000"
+border-alpha = 0.12
+border-width = 1
+
+[notifications]
+background = "#fbfbfd"
+background-alpha = 0.72
+text = "#1d1d1f"
+border = "#000000"
+border-alpha = 0.18
+border-width = 1
+countdown = "#0066cc"
+
+[menu]
+background = "#fbfbfd"
+background-alpha = 0.72
+text = "#1d1d1f"
+border = "#000000"
+border-alpha = 0.18
+border-width = 1
+scrim = "#000000"
+scrim-alpha = 0.18
+selected-background = "#0066cc"
+selected-background-alpha = 0.16
+selected-text = "#1d1d1f"
+selected-border = "#0066cc"
+selected-border-alpha = 0.0
+
+[launcher]
+background = "#fbfbfd"
+background-alpha = 0.72
+text = "#1d1d1f"
+border = "#000000"
+border-alpha = 0.18
+border-width = 1
+scrim = "#000000"
+scrim-alpha = 0.18
+selected-background = "#0066cc"
+selected-background-alpha = 0.16
+selected-text = "#1d1d1f"
+selected-border = "#0066cc"
+selected-border-alpha = 0.0

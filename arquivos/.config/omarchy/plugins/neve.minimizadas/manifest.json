@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "neve.minimizadas",
+  "name": "Janelas minimizadas",
+  "version": "1.0.0",
+  "author": "neve",
+  "description": "Mostra quantas janelas estão minimizadas e traz de volta com um clique",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Janelas minimizadas", "description": "Restaura janelas minimizadas", "category": "Compositor", "allowMultiple": false, "defaultSection": "left" }
+}

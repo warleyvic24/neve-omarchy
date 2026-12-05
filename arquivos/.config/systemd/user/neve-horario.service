@@ -1,0 +1,8 @@
+[Unit]
+Description=Tema Neve conforme o horário
+
+[Service]
+Type=oneshot
+# Os ajustes de cada app continuam em segundo plano depois do script terminar.
+KillMode=process
+ExecStart=%h/.local/bin/neve-horario

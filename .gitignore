@@ -1,0 +1,5 @@
+*.so
+*.so.novo
+*.log
+papeis/*/*
+!papeis/*/.gitkeep

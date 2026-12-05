@@ -1,0 +1,4 @@
+{
+  // Rótulo mais claro que "Acionar".
+  "trigger": {"icon": "󱓞", "label": "Ações"}
+}

@@ -1,0 +1,2 @@
+# JetBrains Mono nos menus do Omarchy (vale a partir do próximo login)
+export OMARCHY_MENU_FONT="JetBrainsMono Nerd Font"

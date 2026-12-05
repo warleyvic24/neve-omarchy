@@ -1,0 +1,6 @@
+#!/bin/bash
+# Alterna a área de trabalho atual entre três colunas (janela principal no centro) e o mosaico normal.
+read -r id layout < <(hyprctl activeworkspace -j | jq -r '"\(.id) \(.tiledLayout)"')
+[[ $id =~ ^[0-9]+$ ]] || exit 1
+if [[ $layout == master ]]; then novo=dwindle texto="Mosaico normal"; else novo=master texto="Três colunas"; fi
+hyprctl eval "hl.workspace_rule({ workspace = \"$id\", layout = \"$novo\" })" >/dev/null && { omarchy-shell -q omarchy.workspaces refresh; omarchy-notification-send "$texto"; }

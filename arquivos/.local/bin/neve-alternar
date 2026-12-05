@@ -1,0 +1,13 @@
+#!/bin/bash
+# Alterna entre os temas Neve (claro) e Neve Noite (escuro).
+# De qualquer outro tema, vai para o claro.
+
+# Ignora um segundo toque enquanto a troca anterior ainda está em andamento.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/neve-alternar.lock"
+flock -n 9 || exit 0
+
+if [[ $(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null) == "neve" ]]; then
+  omarchy theme set neve-noite 9>&-
+else
+  omarchy theme set neve 9>&-
+fi

@@ -1,0 +1,10 @@
+[Unit]
+Description=Troca o tema Neve às 07:00 e às 18:00
+
+[Timer]
+OnCalendar=*-*-* 07:00
+OnCalendar=*-*-* 18:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

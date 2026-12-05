@@ -1,0 +1,22 @@
+#!/bin/bash
+# Mantém ícones WhiteSur, cursor macOS e fonte JetBrains Mono.
+# O Omarchy volta os ícones para Adwaita a cada troca de tema; este gancho roda depois.
+theme=${1:-$(cat "$HOME/.local/state/omarchy/current/theme.name" 2>/dev/null)}
+
+case $theme in
+  neve)       icons=WhiteSur-light cursor=macOS       font='JetBrainsMono Nerd Font 11' ;;
+  neve-noite) icons=WhiteSur-dark  cursor=macOS-White font='JetBrainsMono Nerd Font 11' ;;
+  *)          icons=Adwaita        cursor=default     font='JetBrainsMono Nerd Font 11' ;;
+esac
+
+gsettings set org.gnome.desktop.interface icon-theme "$icons"
+gsettings set org.gnome.desktop.interface cursor-theme "$cursor"
+gsettings set org.gnome.desktop.interface font-name "$font"
+[[ $cursor != default ]] && hyprctl setcursor "$cursor" 24 >/dev/null 2>&1
+
+config="$HOME/.config/qtengine/config.json"
+if [[ -f $config ]]; then
+  tmp=$(mktemp)
+  jq --arg i "$icons" --arg f "${font% *}" '.theme.iconTheme=$i | .theme.font.family=$f' "$config" >"$tmp" && cat "$tmp" >"$config"
+  rm -f "$tmp"
+fi

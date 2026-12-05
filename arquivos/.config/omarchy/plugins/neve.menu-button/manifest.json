@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "neve.menu-button",
+  "name": "Menu em grade",
+  "version": "1.0.0",
+  "author": "neve",
+  "description": "Abre o menu do Omarchy com um ícone de grade de aplicativos",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Menu em grade", "description": "Abre o menu do Omarchy", "category": "Compositor", "allowMultiple": false, "defaultSection": "left" }
+}

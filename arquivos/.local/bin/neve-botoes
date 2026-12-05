@@ -1,0 +1,31 @@
+#!/bin/bash
+# Carrega o plugin dos botões de janela. Recompila depois de atualizar o Hyprland.
+# Uso: neve-botoes [carregar|desligar]
+dir=$HOME/.local/share/nevebotoes
+so=$dir/nevebotoes.so
+trava=$HOME/.local/state/nevebotoes.carregando
+desligado=$HOME/.local/state/nevebotoes.desligado
+
+aviso() { omarchy-notification-send "Botões de janela" "$1"; }
+
+if [[ $1 == desligar ]]; then
+  touch "$desligado"
+  hyprctl plugin unload "$so"
+  exit
+fi
+[[ $1 == carregar ]] && rm -f "$desligado" "$trava"
+[[ -e $desligado ]] && exit
+# A trava sobra quando a sessão cai durante a carga: não tenta de novo sozinho.
+if [[ -e $trava ]]; then
+  aviso "Não carreguei: a última tentativa falhou. Rode neve-botoes carregar para tentar."
+  exit 1
+fi
+if [[ ! -f $so || $dir/main.cpp -nt $so || /usr/include/hyprland/src/version.h -nt $so ]]; then
+  make -B -C "$dir" >"$dir/compilacao.log" 2>&1 || { aviso "Falha ao recompilar. Veja $dir/compilacao.log"; exit 1; }
+fi
+hyprctl plugin list | grep -q '^Plugin nevebotoes ' && exit
+touch "$trava"
+resposta=$(hyprctl plugin load "$so")
+sleep 8
+rm -f "$trava"
+[[ $resposta == ok ]] || { aviso "Não carregou: $resposta"; exit 1; }

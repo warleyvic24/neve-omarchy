@@ -1,0 +1,109 @@
+{
+  "bar": {
+    "background": "glassy",
+    "layout": {
+      "center": [
+        {
+          "format": "ddd d MMM  HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "neve.clock",
+          "verticalFormat": "HH\n—\nmm"
+        }
+      ],
+      "centerBegin": [],
+      "centerEnd": [
+        {
+          "id": "omarchy.weather"
+        }
+      ],
+      "left": [
+        {
+          "id": "omarchy.spacer",
+          "size": 10
+        },
+        {
+          "id": "neve.menu-button"
+        },
+        {
+          "id": "neve.active-window",
+          "maxWidth": 240
+        },
+        {
+          "id": "neve.workspaces"
+        },
+        {
+          "id": "neve.minimizadas"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.system-update"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "neve.tray"
+        },
+        {
+          "id": "neve.control-center"
+        },
+        {
+          "id": "omarchy.spacer",
+          "size": 10
+        }
+      ],
+      "tray": [
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.elsewhen"
+        },
+        {
+          "id": "omarchy.agents"
+        },
+        {
+          "id": "omarchy.power"
+        },
+        {
+          "id": "omarchy.audio"
+        }
+      ]
+    },
+    "position": "top"
+  },
+  "cloneSourceRestores": [
+    "neve.notifications"
+  ],
+  "disabledPlugins": [
+    "omarchy.notifications"
+  ],
+  "dock": {
+    "background": "glassy",
+    "position": "bottom",
+    "visibility": "hidden"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [
+    {
+      "id": "neve.notifications"
+    }
+  ],
+  "version": 1
+}
