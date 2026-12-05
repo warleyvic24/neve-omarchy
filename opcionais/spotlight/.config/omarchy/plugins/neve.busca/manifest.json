@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "neve.busca",
+  "name": "Busca",
+  "version": "1.0.0",
+  "author": "warleyvic24",
+  "description": "Lupa que abre o Spotlight",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Busca", "description": "Abre o Spotlight", "category": "Tools", "allowMultiple": false, "defaultSection": "right" }
+}

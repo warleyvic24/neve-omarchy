@@ -111,6 +111,14 @@ cd neve-omarchy
 ./instalar.sh --sem-terminal
 ```
 
+**Incluir a busca no estilo Spotlight** (desligada por padrão):
+
+```bash
+./instalar.sh --com-spotlight
+```
+
+Baixa o [omarchy-spotlight](https://github.com/maajix/omarchy-spotlight), de Max Randhahn (MIT), numa versão fixa, e traduz parte dos textos. É **código de terceiro**, que roda dentro da barra: leia antes se quiser. `Super + Espaço` e `Alt + Espaço` passam a abrir a busca, e a grade de aplicativos fica no botão direito do menu do canto. A área de transferência só aparece quando você digita `cb`. Depois de instalado, ele continua ligado nas reinstalações; o `desinstalar.sh` o remove. Esta opção foi testada em pasta falsa, não em um computador limpo.
+
 **Pular a pergunta de confirmação:** `./instalar.sh --sim`
 
 ---

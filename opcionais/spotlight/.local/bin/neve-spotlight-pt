@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Traduz o que se vê no Spotlight (plugin de terceiro) e tira dados técnicos.
+Pode rodar de novo depois de `omarchy plugin update`: o que já está feito é pulado."""
+import os, sys
+
+base = os.path.expanduser(sys.argv[1] if len(sys.argv) > 1 else "~/.config/omarchy/plugins/io.github.maajix.spotlight")
+TABELA = '''  // neve-pt: só o que aparece na tela; os valores internos seguem em inglês.
+  readonly property var neveRotulos: ({ "Applications": "Aplicativos", "Windows": "Janelas", "Commands": "Comandos",
+    "Files": "Arquivos", "Clipboard": "Área de transferência", "Web": "Web", "Reminders": "Lembretes",
+    "Calendar": "Calendário", "Calculator": "Calculadora", "Conversions": "Conversões", "Direct links": "Links",
+    "Results": "Resultados", "App": "App", "Action": "Ação", "Plugin": "Plugin", "Folder": "Pasta", "Open": "Abrir",
+    "Run": "Executar", "Open in browser": "Abrir no navegador", "Turn on": "Ligar", "Turn off": "Desligar" })
+  function pt(s) { return neveRotulos.hasOwnProperty(s) ? neveRotulos[s] : s }
+
+'''
+TROCAS = {
+    "Spotlight.qml": [
+        ("  function resultSection(row) {", TABELA + "  function resultSection(row) {"),
+        ('text: "Search for apps and commands…"', 'text: "Buscar apps e comandos…"'),
+        ("text: parent.section\n", "text: root.pt(parent.section)\n"),
+        ('text: resultRow.armed ? "Press ↵ again to confirm" : resultRow.rowAccessory',
+         'text: resultRow.armed ? "Aperte ↵ de novo para confirmar" : root.pt(resultRow.rowAccessory)'),
+        ('"↵  " + root.primaryLabelFor(sel)', '"↵  " + root.pt(root.primaryLabelFor(sel))'),
+    ],
+    "lib/Preview.js": [
+        ('''      { label: "Category", value: (p.categories || []).slice(0, 3).join(", ") },
+      { label: "Runs", value: p.exec || "", mono: true },
+      { label: "Desktop ID", value: p.appId || "", mono: true }''',
+         '''      { label: "Categoria", value: (p.categories || []).slice(0, 3).join(", ") }'''),
+    ],
+}
+faltou = 0
+for arquivo, trocas in TROCAS.items():
+    caminho = os.path.join(base, arquivo)
+    texto = open(caminho, encoding="utf-8").read()
+    for antes, depois in trocas:
+        if depois in texto:
+            continue
+        if texto.count(antes) != 1:
+            print(f"não apliquei em {arquivo}: {antes.strip()[:60]}", file=sys.stderr)
+            faltou += 1
+            continue
+        texto = texto.replace(antes, depois)
+    open(caminho, "w", encoding="utf-8").write(texto)
+print("pronto" if not faltou else f"{faltou} trecho(s) não encontrados")
+sys.exit(1 if faltou else 0)

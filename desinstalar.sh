@@ -40,6 +40,11 @@ for f in "$HOME/.config/hypr/hyprland.lua" "$HOME/.config/hypr/autostart.lua"; d
   [[ -f $f ]] && sed -i --follow-symlinks '/-- neve-instalacao$/d' "$f"
 done
 
+# Spotlight: só se foi o instalador que baixou.
+for copia in "${copias[@]}"; do
+  [[ -f ${copia}spotlight-baixado ]] && rm -rf -- "$HOME/.config/omarchy/plugins/io.github.maajix.spotlight"
+done
+
 # Plugin compilado e pastas que ficaram vazias.
 rm -f -- "$HOME/.local/share/nevebotoes/nevebotoes.so" "$HOME/.local/share/nevebotoes/compilacao.log" "$HOME/.local/share/nevebotoes/compilado-para"
 for d in "$HOME"/.config/omarchy/plugins/neve.* "$HOME"/.config/omarchy/themes/neve "$HOME"/.config/omarchy/themes/neve-noite "$HOME/.local/share/nevebotoes"; do

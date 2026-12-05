@@ -1,6 +1,6 @@
 #!/bin/bash
 # Instala o Neve para Omarchy no usuário atual. Tudo que for substituído é copiado antes.
-# Uso: ./instalar.sh [--sim] [--sem-terminal]
+# Uso: ./instalar.sh [--sim] [--sem-terminal] [--com-spotlight]
 set -euo pipefail
 shopt -s nullglob
 
@@ -15,12 +15,13 @@ avisos=()
 # Acrescenta uma linha marcada, sem juntar com a última linha do arquivo.
 acrescenta() { [[ -z $(tail -c1 "$1") ]] || echo >>"$1"; echo "$2 -- neve-instalacao" >>"$1"; }
 
-sim=0 terminal=1
+sim=0 terminal=1 spotlight=0
 for a in "$@"; do
   case $a in
     --sim) sim=1 ;;
     --sem-terminal) terminal=0 ;;
-    *) echo "Uso: ./instalar.sh [--sim] [--sem-terminal]"; exit 2 ;;
+    --com-spotlight) spotlight=1 ;;
+    *) echo "Uso: ./instalar.sh [--sim] [--sem-terminal] [--com-spotlight]"; exit 2 ;;
   esac
 done
 
@@ -48,6 +49,23 @@ fc-list | grep -qi 'JetBrainsMono Nerd Font' || omarchy pkg add ttf-jetbrains-mo
 [[ -d /usr/share/icons/WhiteSur-dark ]] || omarchy pkg aur add whitesur-icon-theme || aviso "ícones WhiteSur não instalados."
 [[ -d /usr/share/icons/macOS ]] || omarchy pkg aur add apple_cursor || aviso "cursor estilo macOS não instalado."
 
+# Busca opcional: plugin de terceiro, numa versão fixa. Quem já instalou com ele continua com ele.
+[[ -f $HOME/.config/hypr/neve-spotlight.lua ]] && spotlight=1
+plugin=$HOME/.config/omarchy/plugins/io.github.maajix.spotlight
+versao=953e8b4c15493e1a8d952980c58446dec2d290ad
+clonado=0
+if (( spotlight )) && [[ ! -e $plugin ]]; then
+  diz "Baixando o Spotlight"
+  command -v git >/dev/null || omarchy pkg add git || true
+  temp=$(mktemp -d)
+  if git clone --quiet https://github.com/maajix/omarchy-spotlight.git "$temp/p" &&
+    git -C "$temp/p" checkout --quiet "$versao"; then
+    mkdir -p "$(dirname "$plugin")" && mv "$temp/p" "$plugin" && clonado=1
+  fi
+  rm -rf "$temp"
+  (( clonado )) || { aviso "não baixei o Spotlight; o resto será instalado sem ele."; spotlight=0; }
+fi
+
 # Lista do que será escrito (caminhos relativos ao $HOME).
 mapfile -t lista < <(cd "$origem" && find . -type f | sed 's|^\./||' | sort)
 instalar=()
@@ -57,6 +75,14 @@ for rel in "${lista[@]}"; do
   [[ $rel == .config/omarchy/extensions/omarchy-menu.jsonc && -e $HOME/$rel ]] && continue
   instalar+=("$rel")
 done
+
+opcionais=()
+if (( spotlight )); then
+  mapfile -t opcionais < <(cd "$aqui/opcionais/spotlight" && find . -type f | sed 's|^\./||' | sort)
+  # Configuração de busca que você já tenha continua sua.
+  [[ -e $HOME/.config/omarchy/spotlight.json ]] &&
+    mapfile -t opcionais < <(printf '%s\n' "${opcionais[@]}" | grep -vx '.config/omarchy/spotlight.json')
+fi
 
 # Papéis de parede: os seus (pasta papeis/) ou um degradê simples.
 fundos=()   # pares "origem|destino"
@@ -75,9 +101,11 @@ done
 diz "Cópia de segurança"
 mkdir -p "$estado/antes"
 cat "$HOME/.local/state/omarchy/current/theme.name" >"$estado/tema-anterior" 2>/dev/null || true
-destinos=("${instalar[@]}" .config/hypr/neve-tela.lua)
+destinos=("${instalar[@]}" "${opcionais[@]}" .config/hypr/neve-tela.lua)
 for par in "${fundos[@]}"; do destinos+=("${par#*|}"); done
 printf '%s\n' "${destinos[@]}" >"$estado/arquivos.txt"
+# Marca que o plugin foi baixado por nós: só nesse caso o desinstalar.sh o apaga.
+if (( clonado )); then : >"$estado/spotlight-baixado"; fi
 for rel in "${destinos[@]}" .config/hypr/hyprland.lua .config/hypr/autostart.lua; do
   [[ -e $HOME/$rel || -L $HOME/$rel ]] || continue
   mkdir -p "$estado/antes/$(dirname "$rel")"
@@ -101,6 +129,11 @@ for par in "${fundos[@]}"; do
   esac
 done
 
+for rel in "${opcionais[@]}"; do
+  mkdir -p "$HOME/$(dirname "$rel")"
+  cp --remove-destination --preserve=mode "$aqui/opcionais/spotlight/$rel" "$HOME/$rel"
+done
+
 diz "Ajustando à sua tela"
 tela=$HOME/.config/hypr/neve-tela.lua
 if [[ $(hyprctl monitors -j | jq -r '.[0] | .width / .height > 2') == true ]]; then
@@ -112,6 +145,21 @@ fi
 
 # Liga o Neve na configuração do Hyprland. A marca no fim é o que o desinstalar.sh remove.
 grep -qF 'require("hypr.neve")' "$principal" || acrescenta "$principal" 'require("hypr.neve")'
+if (( spotlight )); then
+  grep -qF 'require("hypr.neve-spotlight")' "$principal" || acrescenta "$principal" 'require("hypr.neve-spotlight")'
+  barra=$HOME/.config/omarchy/shell.json
+  if novo=$(jq '.bar.layout.right |= (map(.id) as $ids
+        | if ($ids | index("neve.busca")) then . else
+          ($ids | index("neve.control-center") // length) as $i | .[:$i] + [{id: "neve.busca"}] + .[$i:] end)
+      | .plugins |= (if any(.[]?; .id == "io.github.maajix.spotlight") then . else . + [{id: "io.github.maajix.spotlight"}] end)' "$barra") && [[ -n $novo ]]; then
+    printf '%s\n' "$novo" >"$barra"
+  else
+    aviso "não pus a busca na barra."
+  fi
+  if (( clonado )); then
+    python3 "$HOME/.local/bin/neve-spotlight-pt" "$plugin" >/dev/null 2>&1 || aviso "parte do Spotlight ficou em inglês."
+  fi
+fi
 inicio=$HOME/.config/hypr/autostart.lua
 if [[ -f $inicio ]] && ! grep -v '^\s*--' "$inicio" | grep -q 'hyprsunset'; then
   acrescenta "$inicio" 'o.launch_on_start("hyprsunset")'
