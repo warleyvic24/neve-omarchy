@@ -20,3 +20,25 @@ if [[ -f $config ]]; then
   jq --arg i "$icons" --arg f "${font% *}" '.theme.iconTheme=$i | .theme.font.family=$f' "$config" >"$tmp" && cat "$tmp" >"$config"
   rm -f "$tmp"
 fi
+
+# O Omarchy repinta os terminais abertos com o fundo do colors.toml e sem transparência.
+# Repete a repintura dele com o fundo e o vidro do Neve (janelas novas já nascem assim).
+repintar_terminais() {
+  local atual=$HOME/.local/state/omarchy/current/theme fundo vidro casa
+  case $theme in
+    neve) fundo= vidro=0.88 ;;
+    neve-noite) fundo=121b2c vidro=0.78 ;;
+    *) return ;;
+  esac
+  casa=$(mktemp -d) || return
+  mkdir -p "$casa/.local/state/omarchy/current/theme"
+  if [[ -n $fundo ]]; then
+    sed "s/^background *=.*/background = \"#$fundo\"/" "$atual/colors.toml"
+  else
+    cat "$atual/colors.toml"
+  fi >"$casa/.local/state/omarchy/current/theme/colors.toml"
+  echo "alpha=$vidro" >"$casa/.local/state/omarchy/current/theme/foot.ini"
+  HOME=$casa omarchy-theme-set-foot
+  rm -rf "$casa"
+}
+repintar_terminais
