@@ -16,19 +16,19 @@ BarWidget {
 
   // Linha vazia ({}) vira separador.
   readonly property var items: [
-    { id: "about", label: "Sobre este computador", command: "omarchy-launch-about" },
+    { id: "about", icon: "󰋽", label: "Sobre este computador", command: "omarchy-launch-about" },
     {},
-    { id: "setup", label: "Ajustes…", command: "omarchy-menu toggle setup" },
-    { id: "apps", label: "Aplicativos", command: "omarchy-shell omarchy.dock apps" },
-    { id: "menu", label: "Menu do Omarchy", command: "omarchy-menu toggle root" },
-    { id: "force", label: "Forçar encerrar…", command: "omarchy-shell shell summon neve.flocos '{\"tela\":\"encerrar\"}'" },
+    { id: "setup", icon: "󰒓", label: "Ajustes…", command: "omarchy-menu toggle setup" },
+    { id: "apps", icon: "󰀻", label: "Aplicativos", command: "omarchy-shell omarchy.dock apps" },
+    { id: "menu", icon: "󰍜", label: "Menu do Omarchy", command: "omarchy-menu toggle root" },
+    { id: "force", icon: "󰅙", label: "Forçar encerrar…", command: "omarchy-shell shell summon neve.flocos '{\"tela\":\"encerrar\"}'" },
     {},
-    { id: "lock", label: "Bloquear tela", command: "omarchy-system-lock" },
-    { id: "suspend", label: "Repousar", command: "systemctl suspend" },
-    { id: "reboot", label: "Reiniciar…", command: "omarchy-system reboot", confirm: true },
-    { id: "shutdown", label: "Desligar…", command: "omarchy-system shutdown", confirm: true },
+    { id: "lock", icon: "󰌾", label: "Bloquear tela", command: "omarchy-system-lock" },
+    { id: "suspend", icon: "󰒲", label: "Repousar", command: "systemctl suspend" },
+    { id: "reboot", icon: "󰜉", label: "Reiniciar…", command: "omarchy-system reboot", confirm: true },
+    { id: "shutdown", icon: "󰐥", label: "Desligar…", command: "omarchy-system shutdown", confirm: true },
     {},
-    { id: "logout", label: "Encerrar sessão…", command: "omarchy-system logout", confirm: true }
+    { id: "logout", icon: "󰍃", label: "Encerrar sessão…", command: "omarchy-system logout", confirm: true }
   ]
 
   function close() { popupOpen = false; armed = "" }
@@ -62,7 +62,7 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: popup.fittedContentWidth(Style.space(250))
+    contentWidth: popup.fittedContentWidth(Style.space(280))
     contentHeight: popup.fittedContentHeight(column.implicitHeight)
 
     Column {
@@ -76,7 +76,7 @@ BarWidget {
           required property var modelData
           readonly property bool divider: !modelData.id
           width: column.width
-          height: divider ? Style.space(11) : Style.space(30)
+          height: divider ? Style.space(11) : Style.space(34)
 
           Rectangle {
             visible: line.divider
@@ -95,10 +95,20 @@ BarWidget {
               anchors.leftMargin: Style.space(10)
               anchors.verticalCenter: parent.verticalCenter
               textFormat: Text.PlainText
+              text: line.modelData.icon || ""
+              color: area.containsMouse ? "#ffffff" : root.ink
+              font.family: "JetBrainsMono Nerd Font"
+              font.pixelSize: Style.font.body
+            }
+            Text {
+              anchors.left: parent.left
+              anchors.leftMargin: Style.space(38)
+              anchors.verticalCenter: parent.verticalCenter
+              textFormat: Text.PlainText
               text: root.armed !== "" && root.armed === line.modelData.id ? "Clique de novo para confirmar" : (line.modelData.label || "")
               color: area.containsMouse ? "#ffffff" : root.ink
               font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: Style.font.bodySmall
+              font.pixelSize: Style.font.body
             }
             MouseArea {
               id: area

@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "Nome.js" as Nome
 
 BarWidget {
   id: root
@@ -13,8 +14,7 @@ BarWidget {
   readonly property var toplevel: ToplevelManager.activeToplevel
   readonly property string title: toplevel ? (toplevel.title || toplevel.appId || "") : ""
   readonly property var desktopEntry: toplevel ? DesktopEntries.heuristicLookup(toplevel.appId) : null
-  readonly property string rawName: desktopEntry ? desktopEntry.name : (toplevel ? toplevel.appId : "")
-  readonly property string appName: rawName.charAt(0).toUpperCase() + rawName.slice(1)
+  readonly property string appName: toplevel ? Nome.legivel(toplevel.appId, desktopEntry ? desktopEntry.name : "") : ""
   readonly property int maxLabelWidth: Number(setting("maxWidth", 280))
 
   visible: title !== "" && !vertical
