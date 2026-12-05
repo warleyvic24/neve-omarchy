@@ -14,7 +14,7 @@ if theme == "neve" or theme == "neve-noite" then
 
   -- Vidro fosco: o claro não pode escurecer o que está atrás.
   hl.config({ decoration = { blur = {
-    enabled = true, size = 10, passes = 3, vibrancy = 0.35,
+    enabled = true, size = 12, passes = 3, vibrancy = 0.5,
     brightness = theme == "neve" and 1.0 or 0.9,
   } } })
 end
