@@ -2,7 +2,21 @@
 
 Deixa o seu [Omarchy](https://omarchy.org/) com um visual no estilo do macOS: tema claro e escuro, barra nova, botões nas janelas e vidro fosco.
 
-**[Instalar](#-instalar-em-4-passos)** · [Primeiros passos](#-depois-de-instalar) · [Deu problema?](#-deu-problema) · [Remover](#-remover)
+**[Como fica](#-como-fica)** · **[Instalar](#-instalar-em-4-passos)** · [Primeiros passos](#-depois-de-instalar) · [Deu problema?](#-deu-problema) · [Remover](#-remover)
+
+---
+
+## 📸 Como fica
+
+**Escuro** (`neve-noite`)
+
+![Tema escuro: barra no topo e duas janelas com os botões azuis](fotos/escuro.png)
+
+**Claro** (`neve`)
+
+![Tema claro: a mesma tela em tons claros](fotos/claro.png)
+
+<sub>Fotos em uma tela 1920×1080, com o degradê que vem quando você não escolhe um papel de parede.</sub>
 
 ---
 
