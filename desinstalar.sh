@@ -41,7 +41,7 @@ for f in "$HOME/.config/hypr/hyprland.lua" "$HOME/.config/hypr/autostart.lua"; d
 done
 
 # Plugin compilado e pastas que ficaram vazias.
-rm -f -- "$HOME/.local/share/nevebotoes/nevebotoes.so" "$HOME/.local/share/nevebotoes/compilacao.log"
+rm -f -- "$HOME/.local/share/nevebotoes/nevebotoes.so" "$HOME/.local/share/nevebotoes/compilacao.log" "$HOME/.local/share/nevebotoes/compilado-para"
 for d in "$HOME"/.config/omarchy/plugins/neve.* "$HOME"/.config/omarchy/themes/neve "$HOME"/.config/omarchy/themes/neve-noite "$HOME/.local/share/nevebotoes"; do
   [[ -d $d ]] && find "$d" -depth -type d -empty -delete
 done

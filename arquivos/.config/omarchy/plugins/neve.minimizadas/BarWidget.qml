@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Ui
 
@@ -12,9 +13,18 @@ BarWidget {
   implicitWidth: visible ? button.implicitWidth : 0
   implicitHeight: button.implicitHeight
 
+  property bool pendente: false
+
+  // Se chegar um evento durante a leitura, lê de novo quando ela terminar.
+  function atualizar() {
+    if (lista.running) pendente = true
+    else lista.running = true
+  }
+
   Process {
     id: lista
     command: ["hyprctl", "clients", "-j"]
+    onExited: if (root.pendente) { root.pendente = false; Qt.callLater(root.atualizar) }
     stdout: StdioCollector {
       onStreamFinished: {
         try {
@@ -27,13 +37,17 @@ BarWidget {
     }
   }
 
-  Timer {
-    interval: 1000
-    running: true
-    repeat: true
-    triggeredOnStart: true
-    onTriggered: if (!lista.running) lista.running = true
+  // Só lê quando alguma janela abre, fecha, muda de área ou de título.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (["openwindow", "closewindow", "movewindowv2", "windowtitlev2"].indexOf(event.name) < 0) return
+      if (event.name === "windowtitlev2" && root.janelas.length === 0) return
+      root.atualizar()
+    }
   }
+
+  Component.onCompleted: atualizar()
 
   WidgetButton {
     id: button

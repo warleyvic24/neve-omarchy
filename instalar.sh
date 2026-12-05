@@ -29,6 +29,8 @@ for c in omarchy hyprctl; do
   command -v "$c" >/dev/null || falha "'$c' não encontrado. O Neve só funciona no Omarchy."
 done
 hyprctl monitors >/dev/null 2>&1 || falha "abra um terminal dentro da sessão do Hyprland e rode de novo."
+principal=$HOME/.config/hypr/hyprland.lua
+[[ -f $principal ]] || falha "não achei $principal. Nada foi alterado."
 
 if (( ! sim )); then
   echo "O Neve vai trocar temas, barra, atalhos e fonte do seu usuário."
@@ -109,8 +111,6 @@ else
 fi
 
 # Liga o Neve na configuração do Hyprland. A marca no fim é o que o desinstalar.sh remove.
-principal=$HOME/.config/hypr/hyprland.lua
-[[ -f $principal ]] || falha "não achei $principal."
 grep -qF 'require("hypr.neve")' "$principal" || acrescenta "$principal" 'require("hypr.neve")'
 inicio=$HOME/.config/hypr/autostart.lua
 if [[ -f $inicio ]] && ! grep -v '^\s*--' "$inicio" | grep -q 'hyprsunset'; then

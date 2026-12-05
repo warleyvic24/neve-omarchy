@@ -5,6 +5,8 @@ dir=$HOME/.local/share/nevebotoes
 so=$dir/nevebotoes.so
 trava=$HOME/.local/state/nevebotoes.carregando
 desligado=$HOME/.local/state/nevebotoes.desligado
+cabecalho=${NEVE_HYPR_HEADER:-/usr/include/hyprland/src/version.h}
+marca=$dir/compilado-para   # Hyprland para o qual o .so atual foi compilado
 
 aviso() { omarchy-notification-send "Botões de janela" "$1"; }
 
@@ -20,8 +22,11 @@ if [[ -e $trava ]]; then
   aviso "Não carreguei: a última tentativa falhou. Rode neve-botoes carregar para tentar."
   exit 1
 fi
-if [[ ! -f $so || $dir/main.cpp -nt $so || /usr/include/hyprland/src/version.h -nt $so ]]; then
+# Compara o conteúdo, não a data: o pacote traz o dia em que foi montado, não o da instalação.
+versao=$(sha256sum "$cabecalho" 2>/dev/null | cut -d' ' -f1)
+if [[ $1 == carregar || ! -f $so || $dir/main.cpp -nt $so || $versao != "$(cat "$marca" 2>/dev/null)" ]]; then
   make -B -C "$dir" >"$dir/compilacao.log" 2>&1 || { aviso "Falha ao recompilar. Veja $dir/compilacao.log"; exit 1; }
+  echo "$versao" >"$marca"
 fi
 hyprctl plugin list | grep -q '^Plugin nevebotoes ' && exit
 touch "$trava"
