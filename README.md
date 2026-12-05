@@ -152,5 +152,7 @@ Uma cópia do que foi substituído fica em `~/.local/state/neve-instalacao/`.
 
 ## 📄 Créditos e licenças
 
+O Neve é distribuído sob a licença [MIT](LICENSE). Partes derivadas mantêm as licenças originais:
+
 - A base de desenho dos botões de janela vem do [hyprbars](https://github.com/hyprwm/hyprland-plugins) (BSD-3): [`licencas/LICENSE-hyprbars`](licencas/LICENSE-hyprbars)
 - Vários componentes da barra e das notificações são derivados do [Omarchy](https://github.com/omacom/omarchy) (MIT): [`licencas/LICENSE-omarchy`](licencas/LICENSE-omarchy)
