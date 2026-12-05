@@ -1,67 +1,142 @@
-# Neve para Omarchy
+# ❄️ Neve para Omarchy
 
-Um visual claro e escuro no estilo do macOS para o [Omarchy](https://omarchy.org/).
+Deixa o seu [Omarchy](https://omarchy.org/) com um visual no estilo do macOS: tema claro e escuro, barra nova, botões nas janelas e vidro fosco.
 
-**Não é um sistema operacional.** É uma personalização: você precisa ter o Omarchy já instalado.
+**[Instalar](#-instalar-em-4-passos)** · [Primeiros passos](#-depois-de-instalar) · [Deu problema?](#-deu-problema) · [Remover](#-remover)
 
-## Instalar
+---
 
-Abra um terminal dentro da sua sessão e rode:
+## ✅ Antes de começar
+
+| Você precisa de | Observação |
+|---|---|
+| Um computador com **Omarchy** já instalado | O Neve **não é um sistema operacional**. Não funciona no Windows, no macOS nem em outras distribuições Linux. |
+| Internet | Para baixar os arquivos, os ícones e o cursor. |
+| A sua senha | O computador pode pedir para instalar pacotes. |
+| Alguns minutos | |
+
+---
+
+## 🚀 Instalar em 4 passos
+
+### 1. Abra o terminal
+
+Aperte `Super + Enter`. A tecla **Super** é a que tem o logotipo do Windows.
+
+### 2. Copie, cole e aperte Enter
+
+Use o botão de copiar no canto do quadro abaixo. No terminal, cole com `Ctrl + Shift + V`.
+
+```bash
+git clone https://github.com/warleyvic24/neve-omarchy.git && cd neve-omarchy && ./instalar.sh
+```
+
+### 3. Responda o que o instalador perguntar
+
+- Quando aparecer `Continuar? [s/N]`, digite **s** e aperte Enter.
+- Se pedir a senha, digite e aperte Enter. **Nada aparece na tela enquanto você digita**, e isso é normal.
+- Se perguntar se pode instalar um pacote, confirme.
+
+Espere aparecer **`==> Pronto`**. Se houver uma lista de avisos, veja [Deu problema?](#-deu-problema).
+
+### 4. Saia e entre de novo
+
+Aperte `Super + Esc`, escolha sair da sessão (ou reiniciar) e entre outra vez. Pronto.
+
+> **Não rode com `sudo`.** O instalador pede a senha sozinho quando precisa.
+
+---
+
+## 👋 Depois de instalar
+
+| Aperte | Para |
+|---|---|
+| `Super + Espaço` | Abrir a grade de aplicativos |
+| `Super + Alt + Espaço` | Abrir o menu do Omarchy |
+| `Super + Alt + T` | Trocar entre claro e escuro |
+| `Super + Alt + C` | Organizar em três colunas (de novo para voltar) |
+| `Super + Alt + M` | Ver as janelas minimizadas |
+
+Esses atalhos substituem o que já estiver nas mesmas teclas.
+
+Cada janela ganha três botões no canto de cima: **fechar**, **minimizar** e **maximizar**.
+
+O tema muda sozinho: claro às 07:00 e escuro às 18:00. A tela fica mais quente das 20:00 às 07:00.
+
+---
+
+## 🎁 O que vem junto
+
+- Temas `neve` (claro) e `neve-noite` (escuro)
+- Barra de cima com menu, relógio, Central de Controle, bandeja e minimizadas
+- Botões de janela, feitos por um plugin próprio para o Hyprland
+- Vidro fosco, cantos arredondados, ícones WhiteSur e cursor estilo macOS
+- Fonte JetBrains Mono em todo o sistema
+
+---
+
+## ⚙️ Opções
+
+**Usar o seu papel de parede:** antes de instalar, coloque imagens `.jpg` ou `.png` nas pastas `neve-omarchy/papeis/claro/` e `neve-omarchy/papeis/escuro/`. Sem imagens, entra um degradê simples. Para fazer isso, rode os comandos em partes:
 
 ```bash
 git clone https://github.com/warleyvic24/neve-omarchy.git
 cd neve-omarchy
+# agora copie suas imagens para papeis/claro e papeis/escuro
 ./instalar.sh
 ```
 
-O instalador pede confirmação, pode pedir sua senha para instalar pacotes e guarda uma cópia de tudo que substituir em `~/.local/state/neve-instalacao/`. Depois, saia da sessão e entre de novo.
-
-Opções:
-
-- `--sem-terminal`: não mexe no `foot.ini` nem no `starship.toml`
-- `--sim`: não pede confirmação
-
-**Papéis de parede:** coloque suas imagens (`.jpg` ou `.png`) em `papeis/claro/` e `papeis/escuro/` antes de instalar. Sem imagens, é usado um degradê simples.
-
-## O que vem junto
-
-- Temas `neve` (claro) e `neve-noite` (escuro), com troca automática às 07:00 e às 18:00
-- Barra de cima com menu, relógio, Central de Controle, bandeja e indicador de minimizadas
-- Botões fechar, minimizar e maximizar nas janelas (plugin próprio para o Hyprland)
-- Vidro fosco, cantos arredondados, ícones WhiteSur, cursor estilo macOS
-- JetBrains Mono como fonte padrão e luz noturna das 20:00 às 07:00
-
-## Atalhos
-
-| Atalho | O que faz |
-|---|---|
-| `Super + Espaço` | Grade de aplicativos |
-| `Super + Alt + Espaço` | Menu do Omarchy |
-| `Super + Alt + T` | Alterna claro e escuro |
-| `Super + Alt + C` | Três colunas / mosaico normal |
-| `Super + Alt + M` | Mostra as janelas minimizadas |
-
-Esses atalhos substituem o que já estiver nas mesmas teclas.
-
-## Desfazer
+**Manter o seu terminal como está** (não mexe no `foot.ini` nem no `starship.toml`):
 
 ```bash
-./desinstalar.sh
+./instalar.sh --sem-terminal
 ```
 
-Ele devolve os arquivos de antes da primeira instalação (inclusive a barra, então mudanças feitas na barra depois se perdem). Os pacotes instalados continuam.
+**Pular a pergunta de confirmação:** `./instalar.sh --sim`
 
-## Limites
+---
+
+## 🆘 Deu problema?
+
+| O que apareceu | O que fazer |
+|---|---|
+| `'omarchy' não encontrado` | Este computador não tem o Omarchy. O Neve não funciona sem ele. |
+| `abra um terminal dentro da sessão do Hyprland` | Rode no terminal do próprio desktop, não por SSH nem na tela preta de texto. |
+| `destination path 'neve-omarchy' already exists` | Você já baixou antes. Rode: `cd neve-omarchy && git pull && ./instalar.sh` |
+| Aviso sobre **ícones** ou **cursor** | Rode: `omarchy pkg aur add whitesur-icon-theme apple_cursor` e depois `./instalar.sh` de novo. |
+| **Botões de janela** não apareceram | Rode: `~/.local/bin/neve-botoes carregar`. Se falhar, veja `~/.local/share/nevebotoes/compilacao.log`. |
+| Os botões causam travamento | Rode: `~/.local/bin/neve-botoes desligar` |
+| A barra não mudou | Rode: `omarchy restart shell` |
+| Aviso de erro de configuração | Rode: `hyprctl configerrors` e copie o texto ao pedir ajuda. |
+
+Não resolveu? [Abra um chamado](https://github.com/warleyvic24/neve-omarchy/issues) e cole a mensagem que apareceu. Confira antes se não há nada pessoal no texto.
+
+---
+
+## 🧹 Remover
+
+```bash
+cd neve-omarchy && ./desinstalar.sh
+```
+
+Devolve os arquivos de antes da primeira instalação (inclusive a barra, então mudanças feitas nela depois se perdem). Os pacotes instalados continuam.
+
+Uma cópia do que foi substituído fica em `~/.local/state/neve-instalacao/`.
+
+---
+
+## ⚠️ Leia antes: limites
 
 - Testado no Omarchy 4.6 com Hyprland 0.57.2. Em outras versões, partes podem não funcionar.
-- O instalador ainda não foi testado em um computador limpo.
+- **O instalador ainda não foi testado em um computador limpo.** Se for o primeiro a testar, conte o resultado.
 - Os botões de janela são um plugin em C++, compilado na sua máquina. Ele roda dentro do Hyprland: um erro nele pode derrubar a sessão. Se a carga falhar, ele não tenta de novo sozinho.
-  - Desligar: `~/.local/bin/neve-botoes desligar`
-  - Tentar de novo: `~/.local/bin/neve-botoes carregar`
 - Depois de atualizar o Hyprland, o plugin é recompilado no próximo login e pode precisar de correção.
 - Os componentes da barra derivados do Omarchy são cópias: não recebem as atualizações do Omarchy.
+- Como em qualquer script da internet, você pode ler o [`instalar.sh`](instalar.sh) antes de rodar.
 
-## Créditos e licenças
+---
 
-- A base de desenho dos botões de janela vem do [hyprbars](https://github.com/hyprwm/hyprland-plugins) (BSD-3): `licencas/LICENSE-hyprbars`
-- Vários componentes da barra e das notificações são derivados do [Omarchy](https://github.com/omacom/omarchy) (MIT): `licencas/LICENSE-omarchy`
+## 📄 Créditos e licenças
+
+- A base de desenho dos botões de janela vem do [hyprbars](https://github.com/hyprwm/hyprland-plugins) (BSD-3): [`licencas/LICENSE-hyprbars`](licencas/LICENSE-hyprbars)
+- Vários componentes da barra e das notificações são derivados do [Omarchy](https://github.com/omacom/omarchy) (MIT): [`licencas/LICENSE-omarchy`](licencas/LICENSE-omarchy)
