@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "neve.flocos",
+  "name": "Neve flocos",
+  "version": "0.1.0",
+  "author": "warleyvic24",
+  "description": "Encaixe, Alt+Tab e forçar encerrar, com flocos de neve",
+  "kinds": ["overlay"],
+  "keepLoaded": true,
+  "entryPoints": { "overlay": "Flocos.qml" }
+}

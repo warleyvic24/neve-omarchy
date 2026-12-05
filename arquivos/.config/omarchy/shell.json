@@ -103,6 +103,9 @@
   "plugins": [
     {
       "id": "neve.notifications"
+    },
+    {
+      "id": "neve.flocos"
     }
   ],
   "version": 1

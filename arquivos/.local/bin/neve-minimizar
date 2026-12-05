@@ -1,0 +1,7 @@
+#!/bin/bash
+# Minimiza a janela ativa para o mesmo lugar usado pelo botão amarelo e pelo indicador da barra.
+read -r endereco area < <(hyprctl activewindow -j | jq -r '"\(.address // "") \(.workspace.id // "")"')
+[[ $endereco =~ ^0x[0-9a-f]+$ && $area =~ ^[0-9]+$ ]] || exit 0
+hyprctl dispatch "hl.dsp.window.move({ workspace = \"special:minimizadas\", follow = false, window = \"address:$endereco\" })" >/dev/null
+# Sem isto o foco fica na janela escondida e a próxima abre junto dela.
+hyprctl dispatch "hl.dsp.focus({ workspace = \"$area\" })" >/dev/null

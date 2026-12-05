@@ -25,5 +25,14 @@ hl.config({ plugin = { nevebotoes = {
   close_color = claro and "rgb(004a99)" or "rgb(2f6fd0)",
   minimize_color = claro and "rgb(0066cc)" or "rgb(4da3ff)",
   maximize_color = claro and "rgb(6aaeee)" or "rgb(a8d4ff)",
+  -- sem uso desde que os símbolos viraram cristais; mantido para a versão anterior do plugin
   symbol_color = claro and "rgba(ffffffee)" or "rgba(121b2cdd)",
 } } })
+
+-- Segurar ou clicar com o direito no verde abre o menu de encaixe.
+-- Para desligar o gesto: apague este bloco. A versão antiga do plugin não o conhece.
+if hl.plugin.nevebotoes.menu then
+  hl.config({ plugin = { nevebotoes = {
+    menu_command = [==[omarchy-shell shell summon neve.flocos "{\"tela\":\"encaixe\",\"janela\":\"$1\"}"]==],
+  } } })
+end

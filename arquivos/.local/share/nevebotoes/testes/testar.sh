@@ -12,13 +12,27 @@ hl.config({ input = { resolve_binds_by_sym = true } })
 hl.config({ misc = { disable_hyprland_logo = true }, animations = { enabled = false }, general = { gaps_out = 20 }, decoration = { rounding = 20 } })
 dofile(os.getenv("HOME") .. "/.config/hypr/neve-botoes.lua")
 LUA
-antes=$(ls "$XDG_RUNTIME_DIR/hypr"); socks=$(ls "$XDG_RUNTIME_DIR" | grep -E '^wayland-[0-9]+$')
+# o menu do verde vira uma linha num arquivo, para conferir quem pediu
+cat >>"$out/teste.lua" <<LUA
+if hl.plugin and hl.plugin.nevebotoes then
+  hl.config({ plugin = { nevebotoes = { menu_command = [==[echo "\$1" >> $out/menu]==] } } })
+end
+LUA
+: >"$out/menu"
+# identifica a instância pelo arquivo de configuração e a fecha em qualquer saída
+fechar() { pkill -f "^Hyprland -c $out/teste.lua\$"; }
+trap fechar EXIT
 setsid -f Hyprland -c "$out/teste.lua" >"$out/hyprland.log" 2>&1
-sleep 5
-I=$(comm -13 <(echo "$antes") <(ls "$XDG_RUNTIME_DIR/hypr") | head -1)
-W=$(comm -13 <(echo "$socks") <(ls "$XDG_RUNTIME_DIR" | grep -E '^wayland-[0-9]+$') | head -1)
+I="" W=""
+for _ in {1..40}; do
+  sleep 0.25
+  pid=$(pgrep -f "^Hyprland -c $out/teste.lua\$" | head -1)
+  [[ -n $pid ]] || continue
+  read -r I W < <(hyprctl instances -j | jq -r ".[]|select(.pid==$pid)|\"\(.instance) \(.wl_socket)\"")
+  [[ -n $I && -n $W ]] && hyprctl -i "$I" -j monitors >/dev/null 2>&1 && break
+done
 [[ -n $I && -n $W ]] || { echo "não consegui abrir a sessão de teste"; exit 1; }
-trap 'hyprctl -i "$I" dispatch "hl.dsp.exit()" >/dev/null 2>&1' EXIT
+sleep 1
 
 h() { hyprctl -i "$I" "$@"; }
 d() { h dispatch "$1" >/dev/null; sleep 0.8; }
@@ -42,6 +56,17 @@ checa "barra reserva 34 px" "$(j A '.at[1]')" 55
 clique $(botao A 1) hover; WAYLAND_DISPLAY=$W grim -g "0,0 800x120" "$out/botoes.png"
 clique $(botao A 2) 1; checa "verde maximiza" "$(j A .fullscreen)" 1
 clique $(botao A 2) 1; checa "verde volta" "$(j A .fullscreen)" 0
+pedidos() { wc -l <"$out/menu"; }
+clique $(botao A 2) right; checa "direito no verde pede o menu" "$(pedidos)" 1
+checa "o menu recebe o endereço da janela" "$(tail -1 "$out/menu")" "$(j A .address)"
+checa "direito no verde não maximiza" "$(j A .fullscreen)" 0
+clique $(botao A 2) hold 700; checa "segurar o verde pede o menu" "$(pedidos)" 2
+checa "segurar o verde não maximiza" "$(j A .fullscreen)" 0
+clique $(botao A 2) holdoff 600 300; checa "sair do verde antes do tempo cancela" "$(pedidos)" 2
+clique $(botao A 2) hold 120; checa "clique curto ainda maximiza" "$(j A .fullscreen)" 1
+clique $(botao A 2) 1; checa "e volta" "$(j A .fullscreen)" 0
+clique $(botao A 0) right; checa "direito no vermelho não faz nada" "$(n) $(pedidos)" "1 2"
+clique $(meio A) right; checa "direito no título não pede menu" "$(pedidos)" 2
 clique $(botao A 1) 1; checa "amarelo minimiza" "$(j A .workspace.name)" special:minimizadas
 WAYLAND_DISPLAY=$W wtype -M logo -M alt -k m -m alt -m logo; sleep 1
 checa "Super+Alt+M mostra as minimizadas" "$(h monitors -j | jq -r '.[0].specialWorkspace.name')" special:minimizadas

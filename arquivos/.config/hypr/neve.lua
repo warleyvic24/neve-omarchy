@@ -55,5 +55,9 @@ hl.config({ general = { resize_on_border = true } })
 local bin = os.getenv("HOME") .. "/.local/bin/"
 o.rebind("SUPER + ALT + T", "Alternar tema claro/escuro", bin .. "neve-alternar")
 o.rebind("SUPER + ALT + C", "Alternar três colunas", bin .. "neve-colunas")
+o.rebind("SUPER + M", "Minimizar janela", bin .. "neve-minimizar")
 o.rebind("SUPER + SPACE", "Aplicativos", "omarchy-shell omarchy.dock apps")
 o.rebind("SUPER + ALT + SPACE", "Menu do Omarchy", "omarchy-menu toggle root")
+
+-- Alt+Tab, encaixe e forçar encerrar, com flocos.
+require("hypr.neve-flocos")

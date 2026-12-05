@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "neve.menu-button",
-  "name": "Menu em grade",
+  "name": "Menu Neve",
   "version": "1.0.0",
-  "author": "neve",
-  "description": "Abre o menu do Omarchy com um ícone de grade de aplicativos",
+  "author": "warleyvic24",
+  "description": "Menu do canto no estilo do menu Apple",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
-  "barWidget": { "displayName": "Menu em grade", "description": "Abre o menu do Omarchy", "category": "Compositor", "allowMultiple": false, "defaultSection": "left" }
+  "barWidget": { "displayName": "Menu Neve", "description": "Sobre, ajustes e energia", "category": "Compositor", "allowMultiple": false, "defaultSection": "left" }
 }

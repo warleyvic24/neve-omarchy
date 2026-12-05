@@ -18,6 +18,8 @@
 #include <hyprland/src/desktop/state/ViewState.hpp>
 #include <hyprland/src/managers/SeatManager.hpp>
 #include <hyprland/src/managers/eventLoop/EventLoopManager.hpp>
+#include <hyprland/src/managers/eventLoop/EventLoopTimer.hpp>
+#include <hyprland/src/config/ConfigValue.hpp>
 #include <hyprland/src/managers/fullscreen/FullscreenController.hpp>
 #include <hyprland/src/managers/input/InputManager.hpp>
 #include <hyprland/src/config/ConfigManager.hpp>
@@ -29,10 +31,15 @@
 #include <hyprland/src/protocols/LayerShell.hpp>
 #include <hyprland/src/event/EventBus.hpp>
 #include <hyprland/src/layout/LayoutManager.hpp>
+#include <hyprutils/os/Process.hpp>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <numbers>
 #include <chrono>
+#include <format>
+#include <cairo/cairo.h>
 
 extern "C" {
 #include <lua.h>
@@ -48,11 +55,50 @@ static struct {
     SP<Config::Values::CBoolValue>   ligado;
     SP<Config::Values::CIntValue>    altura, texto;
     SP<Config::Values::CColorValue>  fundo, corTexto, inativo, fechar, minimizar, maximizar, simbolo;
-    SP<Config::Values::CStringValue> fonte;
+    SP<Config::Values::CStringValue> fonte, menu;
 } cfg;
 
 static CHyprColor cor(const SP<Config::Values::CColorValue>& v) {
     return CHyprColor{static_cast<uint64_t>(v->value())};
+}
+
+// Cristal de seis braços desenhado aqui, na cor do botão: não depende de fonte.
+// 0 com ramos (fechar), 1 com pontas redondas (minimizar), 2 com anel (maximizar).
+static SP<Render::ITexture> cristal(int qual, const CHyprColor& c, int lado) {
+    cairo_surface_t* tela = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, lado, lado);
+    cairo_t*         cr   = cairo_create(tela);
+    const double     R    = lado / 2.0 - 1.0;
+
+    cairo_translate(cr, lado / 2.0, lado / 2.0);
+    cairo_set_source_rgba(cr, c.r, c.g, c.b, c.a);
+    cairo_set_line_width(cr, std::max(1.2, lado * 0.105));
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    for (int i = 0; i < 6; ++i) {
+        cairo_move_to(cr, 0, 0);
+        cairo_line_to(cr, 0, -R);
+        if (qual == 0) {
+            cairo_move_to(cr, -R * 0.30, -R * 0.88);
+            cairo_line_to(cr, 0, -R * 0.58);
+            cairo_line_to(cr, R * 0.30, -R * 0.88);
+        }
+        cairo_stroke(cr);
+        if (qual == 1) {
+            cairo_arc(cr, 0, -R * 0.78, R * 0.22, 0, 2 * std::numbers::pi);
+            cairo_fill(cr);
+        }
+        if (qual == 2) {
+            cairo_move_to(cr, 0, -R * 0.56);
+            cairo_line_to(cr, R * 0.56 * std::sin(std::numbers::pi / 3), -R * 0.56 * std::cos(std::numbers::pi / 3));
+            cairo_stroke(cr);
+        }
+        cairo_rotate(cr, std::numbers::pi / 3);
+    }
+    cairo_surface_flush(tela);
+    auto textura = g_pHyprRenderer->createTexture(tela);
+    cairo_destroy(cr);
+    cairo_surface_destroy(tela);
+    return textura;
 }
 
 class CBarra;
@@ -66,6 +112,7 @@ class CBarra : public IHyprWindowDecoration {
         barras.push_back(this);
     }
     ~CBarra() override {
+        soltarEspera(); // o temporizador guarda um ponteiro para esta barra
         std::erase(barras, this);
     }
 
@@ -133,6 +180,9 @@ class CBarra : public IHyprWindowDecoration {
     bool                                m_engoliu = false; // o aperto foi nosso, o soltar também é
     bool                                m_arrastarPendente = false, m_arrastando = false;
     int                                 m_apertado = -1;
+    bool                                m_direito  = false; // aperto direito engolido
+    SP<CEventLoopTimer>                 m_espera;           // segurando o verde
+    std::chrono::steady_clock::time_point m_sobreDesde{};
     std::chrono::steady_clock::time_point m_ultimoClique{};
     CHyprSignalListener                 m_botao, m_mover;
 
@@ -187,9 +237,12 @@ class CBarra : public IHyprWindowDecoration {
             return;
         const bool SOBRE = cfg.ligado->value() && botaoEm(cursor()) >= 0;
         if (SOBRE != m_sobre) {
-            m_sobre = SOBRE;
+            m_sobre      = SOBRE;
+            m_sobreDesde = std::chrono::steady_clock::now();
             damageEntire();
         }
+        if (m_espera && botaoEm(cursor()) != 2)
+            soltarEspera();
         if (m_arrastarPendente) {
             m_arrastarPendente = false;
             m_arrastando       = true;
@@ -197,17 +250,56 @@ class CBarra : public IHyprWindowDecoration {
         }
     }
 
+    // Comando que abre o menu de encaixe; vazio desliga o gesto.
+    static bool temMenu() {
+        return !std::string{cfg.menu->value()}.empty();
+    }
+    void pedirMenu() {
+        g_pEventLoopManager->doLater([ref = m_janela] {
+            const auto W = ref.lock();
+            if (!validMapped(W))
+                return;
+            // O comando recebe em $1 o endereço, no formato do hyprctl.
+            Hyprutils::OS::CProcess processo("/bin/sh", {"-c", std::string{cfg.menu->value()}, "sh", std::format("0x{:x}", reinterpret_cast<uintptr_t>(W.get()))});
+            processo.runAsync();
+        });
+    }
+    void esperarVerde() {
+        soltarEspera();
+        m_espera = makeShared<CEventLoopTimer>(
+            std::chrono::milliseconds(400),
+            [this](SP<CEventLoopTimer>, void*) {
+                if (m_apertado != 2 || !validMapped(m_janela.lock()) || botaoEm(cursor()) != 2)
+                    return;
+                m_apertado = -1; // soltar depois não maximiza
+                pedirMenu();
+            },
+            nullptr);
+        g_pEventLoopManager->addTimer(m_espera);
+    }
+    void soltarEspera() {
+        if (!m_espera)
+            return;
+        m_espera->cancel();
+        g_pEventLoopManager->removeTimer(m_espera);
+        m_espera.reset();
+    }
+
     void clique(Event::SCallbackInfo& info, const IPointer::SButtonEvent& e) {
         if (e.state != WL_POINTER_BUTTON_STATE_PRESSED) {
-            soltar(info);
+            soltar(info, e.button);
             return;
         }
-        if (e.button != 0x110 /* BTN_LEFT */ || !entradaValida())
+        const bool DIREITO = e.button == 0x111; /* BTN_RIGHT */
+        if ((e.button != 0x110 /* BTN_LEFT */ && !DIREITO) || !entradaValida())
             return;
 
         const auto W = m_janela.lock();
         const auto P = cursor();
         if (P.x < 0 || P.y < 0 || P.x >= caixaGlobal().w || P.y >= altura() || W->hasPopupAt(P + caixaGlobal().pos()))
+            return;
+        // O botão direito só vale no verde; no resto da barra segue como antes.
+        if (DIREITO && (botaoEm(P) != 2 || !temMenu()))
             return;
 
         if (Desktop::focusState()->window() != W)
@@ -216,8 +308,15 @@ class CBarra : public IHyprWindowDecoration {
             Desktop::windowState()->raise(W);
 
         info.cancelled = true;
-        m_engoliu      = true;
-        m_apertado     = botaoEm(P);
+        if (DIREITO) {
+            m_direito = true;
+            pedirMenu();
+            return;
+        }
+        m_engoliu  = true;
+        m_apertado = botaoEm(P);
+        if (m_apertado == 2 && temMenu())
+            esperarVerde();
         if (m_apertado >= 0)
             return;
 
@@ -229,9 +328,16 @@ class CBarra : public IHyprWindowDecoration {
         m_ultimoClique = AGORA;
     }
 
-    void soltar(Event::SCallbackInfo& info) {
-        if (!m_engoliu)
+    void soltar(Event::SCallbackInfo& info, uint32_t botao) {
+        if (botao == 0x111) {
+            if (m_direito)
+                info.cancelled = true;
+            m_direito = false;
             return;
+        }
+        if (botao != 0x110 || !m_engoliu)
+            return;
+        soltarEspera();
         info.cancelled     = true;
         m_engoliu          = false;
         m_arrastarPendente = false;
@@ -381,25 +487,32 @@ void CBarra::pintar(Render::CRenderContext& ctx, PHLMONITOR monitor, float a) {
     }
 
     const std::array<CHyprColor, 3>  CORES   = {cor(cfg.fechar), cor(cfg.minimizar), cor(cfg.maximizar)};
-    const std::array<const char*, 3> SIMBOLO = {"×", "−", "+"};
+    // Com o cursor em cima, cada círculo vira um cristal, com um giro curto.
+    static CConfigValue<Config::INTEGER> ANIMA("animations:enabled");
+    const double PASSADO = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - m_sobreDesde).count();
+    const double FEITO   = *ANIMA ? std::min(PASSADO / 220.0, 1.0) : 1.0;
+    const double GIRO    = -std::pow(1.0 - FEITO, 3) * std::numbers::pi / 3.0;
     for (int i = 0; i < 3; ++i) {
         CBox b = {AREA.x + (MARGEM + i * (BOTAO + ESPACO)) * S, AREA.y + (AREA.h - BOTAO * S) / 2.0, BOTAO * S, BOTAO * S};
         b.round();
-        // Janela sem foco: bolinhas apagadas, a não ser com o cursor sobre elas.
+        if (m_sobre) {
+            if (!m_icones[i])
+                m_icones[i] = cristal(i, CORES[i], static_cast<int>(std::round((BOTAO + 2) * S)));
+            if (m_icones[i]) {
+                CBox c = {b.x + (b.w - m_icones[i]->m_size.x) / 2.0, b.y + (b.h - m_icones[i]->m_size.y) / 2.0, m_icones[i]->m_size.x, m_icones[i]->m_size.y};
+                c.round();
+                c.rot = GIRO;
+                g_pHyprOpenGL->renderTexture(ctx, m_icones[i], c, {.a = a});
+                continue;
+            }
+        }
+        // Janela sem foco: bolinhas apagadas.
         auto c = FOCADA || m_sobre ? CORES[i] : cor(cfg.inativo);
         c.a *= a;
         g_pHyprOpenGL->renderRect(ctx, b, c, {.round = static_cast<int>(b.w / 2), .roundingPower = 2.F});
-
-        if (!m_sobre)
-            continue;
-        if (!m_icones[i])
-            m_icones[i] = g_pHyprRenderer->renderText(SIMBOLO[i], cor(cfg.simbolo), std::round(12 * S), false, FONTE, 0, 700);
-        if (m_icones[i]) {
-            CBox s = {b.x + (b.w - m_icones[i]->m_size.x) / 2.0, b.y + (b.h - m_icones[i]->m_size.y) / 2.0, m_icones[i]->m_size.x, m_icones[i]->m_size.y};
-            s.round();
-            g_pHyprOpenGL->renderTexture(ctx, m_icones[i], s, {.a = a});
-        }
     }
+    if (m_sobre && FEITO < 1.0)
+        g_pEventLoopManager->doLater([caixa = DECO] { g_pHyprRenderer->damageBox(caixa); });
 
     g_pHyprOpenGL->scissor(ctx, nullptr);
 }
@@ -438,6 +551,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     cfg.minimizar = makeShared<Config::Values::CColorValue>("plugin:nevebotoes:minimize_color", "Botão minimizar", 0xffffc96b);
     cfg.maximizar = makeShared<Config::Values::CColorValue>("plugin:nevebotoes:maximize_color", "Botão maximizar", 0xff6fd6b8);
     cfg.simbolo   = makeShared<Config::Values::CColorValue>("plugin:nevebotoes:symbol_color", "Símbolo dentro do botão", 0xcc121b2c);
+    cfg.menu = makeShared<Config::Values::CStringValue>("plugin:nevebotoes:menu_command", "Comando do botão verde (segurar ou direito)", "");
+    HyprlandAPI::addConfigValueV2(PHANDLE, cfg.menu);
     HyprlandAPI::addConfigValueV2(PHANDLE, cfg.fechar);
     HyprlandAPI::addConfigValueV2(PHANDLE, cfg.minimizar);
     HyprlandAPI::addConfigValueV2(PHANDLE, cfg.maximizar);
@@ -450,6 +565,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
     HyprlandAPI::addConfigValueV2(PHANDLE, cfg.inativo);
     HyprlandAPI::addConfigValueV2(PHANDLE, cfg.fonte);
     HyprlandAPI::addLuaFunction(PHANDLE, "nevebotoes", "loaded", ::carregado);
+    // Avisa a configuração de que esta versão aceita menu_command.
+    HyprlandAPI::addLuaFunction(PHANDLE, "nevebotoes", "menu", ::carregado);
 
     static auto abriu = Event::bus()->m_events.window.open.listen([](PHLWINDOW w) { novaJanela(w); });
     static auto releu = Event::bus()->m_events.config.reloaded.listen([] {

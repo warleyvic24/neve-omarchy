@@ -70,10 +70,14 @@ Aperte `Super + Esc`, escolha sair da sessão (ou reiniciar) e entre outra vez. 
 | `Super + Alt + T` | Trocar entre claro e escuro |
 | `Super + Alt + C` | Organizar em três colunas (de novo para voltar) |
 | `Super + Alt + M` | Ver as janelas minimizadas |
+| `Super + M` | Minimizar a janela |
+| `Alt + Tab` | Trocar de janela, vendo todas |
+| `Super + Alt + E` | Encaixar a janela |
+| `Super + Alt + Esc` | Forçar um programa a encerrar |
 
 Esses atalhos substituem o que já estiver nas mesmas teclas.
 
-Cada janela ganha três botões no canto de cima: **fechar**, **minimizar** e **maximizar**.
+Cada janela ganha três botões no canto de cima: **fechar**, **minimizar** e **maximizar**. Segurar o verde, ou clicar nele com o botão direito, abre o menu de encaixe.
 
 O tema muda sozinho: claro às 07:00 e escuro às 18:00. A tela fica mais quente das 20:00 às 07:00.
 
@@ -84,6 +88,7 @@ O tema muda sozinho: claro às 07:00 e escuro às 18:00. A tela fica mais quente
 - Temas `neve` (claro) e `neve-noite` (escuro)
 - Barra de cima com menu, relógio, Central de Controle, bandeja e minimizadas
 - Botões de janela, feitos por um plugin próprio para o Hyprland
+- Encaixe, Alt+Tab visual e forçar encerrar, com flocos de neve
 - Vidro fosco, cantos arredondados, ícones WhiteSur e cursor estilo macOS
 - Fonte JetBrains Mono em todo o sistema
 
